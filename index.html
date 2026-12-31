@@ -1,1407 +1,228 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>AuraLetter — Animated Love Letters &amp; Surprises</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Dancing+Script:wght@500;600;700&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-<style>
-  :root {
-    --bg-primary: #140f17;
-    --bg-secondary: #221626;
-    --accent: #e06377;
-    --accent-soft: #f4a6b3;
-    --gold: #d9a760;
-    --paper: #fdf6ec;
-    --paper-ink: #2c1f24;
-    --wax-1: #9e1b32;
-    --wax-2: #6b0f1e;
-    --font-hand: 'Caveat', cursive;
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraLetter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            background-color: #140f17;
+            color: #efdfec;
+            font-family: 'Caveat', cursive;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin: 0;
+        }
 
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
+        #galaxy-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
 
-  html, body {
-    margin: 0;
-    padding: 0;
-    min-height: 100%;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: var(--bg-primary);
-    color: #f8eff2;
-    overflow-x: hidden;
-  }
+        /* केवल व्यू-ओनली वर्जन स्विच करने का बटन बार */
+        .version-switcher {
+            position: fixed;
+            top: 20px;
+            z-index: 20;
+            display: flex;
+            gap: 10px;
+            background: rgba(30, 26, 36, 0.6);
+            padding: 8px 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(8px);
+        }
 
-  /* Dynamic themes */
-  body[data-theme="velvet"] {
-    --bg-primary: #140d18;
-    --bg-secondary: #2d1428;
-    --accent: #e56b82;
-    --accent-soft: #f8b4c0;
-    --gold: #e0b36c;
-    --paper: #fdf7f0;
-    --paper-ink: #2b1d24;
-    --wax-1: #a41d34;
-    --wax-2: #5c0b19;
-  }
+        .version-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #efdfec;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: sans-serif;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
 
-  body[data-theme="golden"] {
-    --bg-primary: #1f140d;
-    --bg-secondary: #4a2c16;
-    --accent: #e89b4c;
-    --accent-soft: #f8cf9c;
-    --gold: #f0c270;
-    --paper: #fffaf0;
-    --paper-ink: #362417;
-    --wax-1: #b85d19;
-    --wax-2: #6e3107;
-  }
+        .version-btn.active, .version-btn:hover {
+            background: #e60377;
+            color: white;
+        }
 
-  body[data-theme="starry"] {
-    --bg-primary: #090e1c;
-    --bg-secondary: #152548;
-    --accent: #7da2f7;
-    --accent-soft: #c0d4ff;
-    --gold: #ebd083;
-    --paper: #f7f9fd;
-    --paper-ink: #1b2436;
-    --wax-1: #284b8f;
-    --wax-2: #12244a;
-  }
+        .scene {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+        }
 
-  body[data-theme="blush"] {
-    --bg-primary: #21101b;
-    --bg-secondary: #451e35;
-    --accent: #f07fb5;
-    --accent-soft: #fbcce3;
-    --gold: #f3cc7e;
-    --paper: #fff7fa;
-    --paper-ink: #381d2c;
-    --wax-1: #c23b7a;
-    --wax-2: #751843;
-  }
+        .envelope-card {
+            background: rgba(30, 26, 36, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
 
-  .ambient-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background:
-      radial-gradient(ellipse 80% 60% at 50% 20%, var(--bg-secondary) 0%, transparent 70%),
-      radial-gradient(ellipse 70% 50% at 20% 85%, rgba(224, 99, 119, 0.14) 0%, transparent 65%),
-      linear-gradient(160deg, var(--bg-primary) 0%, #0b080e 100%);
-    transition: background 0.8s ease;
-    pointer-events: none;
-  }
+        .wax-seal {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #e60377 0%, #aa0055 100%);
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(230, 3, 119, 0.4);
+            transition: transform 0.3s ease;
+        }
 
-  .stars-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
+        .wax-seal:hover {
+            transform: scale(1.08);
+        }
 
-  .star-dot {
-    position: absolute;
-    border-radius: 9999px;
-    background: white;
-    opacity: 0.35;
-    animation: twinkle var(--dur, 4s) ease-in-out infinite alternate;
-  }
+        .letter-content {
+            display: none;
+            text-align: left;
+            padding: 2rem;
+            background: #fdf6ec;
+            color: #221626;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-height: 75vh;
+            overflow-y: auto;
+        }
 
-  @keyframes twinkle {
-    from { opacity: 0.15; transform: scale(0.8); }
-    to { opacity: 0.85; transform: scale(1.25); }
-  }
+        .letter-header {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            border-bottom: 1px solid #e2cec0;
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+            color: #723c3c;
+        }
 
-  .font-hand {
-    font-family: var(--font-hand);
-  }
+        .letter-body {
+            line-height: 1.8;
+            font-size: 1.5rem;
+            color: #3b2a33;
+            margin-bottom: 2rem;
+            white-space: pre-line;
+        }
 
-  .font-serif-display {
-    font-family: 'Playfair Display', Georgia, serif;
-  }
-
-  /* Glass top bar */
-  .top-pill-bar {
-    position: fixed;
-    top: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 7px;
-    border-radius: 9999px;
-    background: rgba(20, 14, 24, 0.65);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    max-width: calc(100vw - 24px);
-  }
-
-  .pill-btn {
-    border: none;
-    background: transparent;
-    color: rgba(255, 240, 245, 0.78);
-    padding: 7px 14px;
-    border-radius: 9999px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.22s ease;
-    white-space: nowrap;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .pill-btn:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .pill-btn.active {
-    background: var(--accent);
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  }
-
-  /* Envelope stage */
-  .envelope-wrapper {
-    position: relative;
-    width: min(90vw, 440px);
-    aspect-ratio: 1.52 / 1;
-    cursor: pointer;
-    perspective: 1200px;
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    user-select: none;
-  }
-
-  .envelope-wrapper:hover:not(.opened) {
-    transform: translateY(-6px) scale(1.015);
-  }
-
-  .envelope-body {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(145deg, #f6ece0 0%, #eadac7 100%);
-    border-radius: 10px;
-    box-shadow:
-      0 28px 65px rgba(0, 0, 0, 0.55),
-      0 0 0 1px rgba(120, 90, 65, 0.22),
-      inset 0 2px 12px rgba(255, 255, 255, 0.7);
-    overflow: hidden;
-  }
-
-  .envelope-paper-texture {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgba(110, 80, 60, 0.06) 1px, transparent 0);
-    background-size: 16px 16px;
-    opacity: 0.7;
-    pointer-events: none;
-  }
-
-  /* Side and bottom flaps using clip-path */
-  .flap-left {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, #efe2d1 0%, #e1cdb6 100%);
-    clip-path: polygon(0 0, 52% 52%, 0 100%);
-    z-index: 2;
-  }
-
-  .flap-right {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(225deg, #efe2d1 0%, #e0cbb3 100%);
-    clip-path: polygon(100% 0, 48% 52%, 100% 100%);
-    z-index: 2;
-  }
-
-  .flap-bottom {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(0deg, #ead8c2 0%, #f5ebdf 100%);
-    clip-path: polygon(0 100%, 50% 46%, 100% 100%);
-    z-index: 3;
-    filter: drop-shadow(0 -2px 6px rgba(90, 60, 40, 0.12));
-  }
-
-  .flap-top {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 60%;
-    background: linear-gradient(180deg, #f9f2e9 0%, #e7d4be 100%);
-    clip-path: polygon(0 0, 100% 0, 50% 100%);
-    transform-origin: top center;
-    transition: transform 0.85s cubic-bezier(0.32, 0.02, 0.22, 1), z-index 0.3s;
-    z-index: 4;
-    filter: drop-shadow(0 6px 12px rgba(70, 45, 30, 0.22));
-  }
-
-  .envelope-wrapper.opened .flap-top {
-    transform: rotateX(175deg);
-    z-index: 1;
-  }
-
-  .envelope-card-peek {
-    position: absolute;
-    left: 6%;
-    right: 6%;
-    bottom: 8%;
-    height: 82%;
-    background: var(--paper);
-    border-radius: 6px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
-    z-index: 1;
-    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding-top: 22px;
-    color: var(--paper-ink);
-  }
-
-  .envelope-wrapper.opened .envelope-card-peek {
-    transform: translateY(-76%);
-  }
-
-  .envelope-recipient-label {
-    position: absolute;
-    bottom: 18%;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 5;
-    text-align: center;
-    pointer-events: none;
-    width: 82%;
-    transition: opacity 0.45s ease;
-  }
-
-  .envelope-wrapper.opened .envelope-recipient-label {
-    opacity: 0;
-  }
-
-  /* Wax Seal */
-  .wax-seal-btn {
-    position: absolute;
-    top: 56%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 6;
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    background: radial-gradient(circle at 32% 30%, var(--wax-1) 0%, var(--wax-2) 78%, #3a060e 100%);
-    box-shadow:
-      0 8px 20px rgba(0, 0, 0, 0.45),
-      inset 0 2px 5px rgba(255, 210, 210, 0.35),
-      inset 0 -3px 6px rgba(0, 0, 0, 0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.25s ease, opacity 0.35s ease;
-  }
-
-  .wax-seal-btn::before {
-    content: '';
-    position: absolute;
-    inset: 6px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(255, 224, 190, 0.38);
-  }
-
-  .wax-seal-btn:hover {
-    transform: translate(-50%, -50%) scale(1.08);
-  }
-
-  .wax-seal-btn.breaking {
-    transform: translate(-50%, -50%) scale(1.22);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* Wax shard particles */
-  .wax-shard {
-    position: fixed;
-    z-index: 40;
-    pointer-events: none;
-    background: linear-gradient(135deg, var(--wax-1), var(--wax-2));
-    border-radius: 30% 70% 45% 55% / 40% 50% 60% 50%;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-    animation: shardFly 0.85s cubic-bezier(0.18, 0.65, 0.32, 1) forwards;
-  }
-
-  @keyframes shardFly {
-    0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
-    100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.35); opacity: 0; }
-  }
-
-  /* Letter Stationery Sheet */
-  .letter-sheet {
-    position: relative;
-    width: min(92vw, 660px);
-    background: var(--paper);
-    color: var(--paper-ink);
-    border-radius: 14px;
-    padding: clamp(28px, 6vw, 56px) clamp(24px, 6vw, 56px);
-    box-shadow:
-      0 30px 75px rgba(0, 0, 0, 0.55),
-      0 0 0 1px rgba(130, 100, 75, 0.16),
-      inset 0 0 50px rgba(185, 145, 105, 0.08);
-    background-image:
-      linear-gradient(rgba(130, 100, 75, 0.06) 1px, transparent 1px);
-    background-size: 100% 2.15em;
-    background-position: 0 1.7em;
-    animation: sheetRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  @keyframes sheetRise {
-    from { opacity: 0; transform: translateY(34px) scale(0.96); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  .ink-line {
-    opacity: 0;
-    transform: translateY(10px);
-    filter: blur(2.5px);
-    transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.9s ease;
-  }
-
-  .ink-line.visible {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
-
-  /* Soft pulse */
-  @keyframes softPulse {
-    0%, 100% { opacity: 0.65; transform: scale(1); }
-    50% { opacity: 1; transform: scale(1.04); }
-  }
-
-  .pulse-hint {
-    animation: softPulse 2.4s ease-in-out infinite;
-  }
-
-  /* Finale canvas */
-  #galaxyCanvas {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 10;
-    touch-action: none;
-    cursor: grab;
-  }
-
-  #galaxyCanvas:active {
-    cursor: grabbing;
-  }
-
-  .toast-msg {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(16px);
-    z-index: 80;
-    background: rgba(24, 18, 28, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: #fff;
-    padding: 10px 20px;
-    border-radius: 9999px;
-    font-size: 13px;
-    font-weight: 500;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-  }
-
-  .toast-msg.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  /* Form controls in Create panel */
-  .creator-card {
-    background: rgba(22, 16, 26, 0.72);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-  }
-
-  .field-input {
-    width: 100%;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 10px;
-    color: #fff;
-    padding: 11px 14px;
-    font-size: 14px;
-    transition: border-color 0.2s ease, background 0.2s ease;
-    outline: none;
-  }
-
-  .field-input:focus {
-    border-color: var(--accent-soft);
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  .field-input::placeholder {
-    color: rgba(255, 255, 255, 0.38);
-  }
-
-  .theme-swatch {
-    border: 2px solid transparent;
-    transition: transform 0.18s ease, border-color 0.18s ease;
-  }
-
-  .theme-swatch.selected {
-    border-color: #fff;
-    transform: scale(1.05);
-  }
-</style>
+        .letter-footer {
+            text-align: right;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.75rem;
+            color: #723c3c;
+            white-space: pre-line;
+        }
+    </style>
 </head>
-<body data-theme="velvet">
+<body>
 
-<div class="ambient-bg"></div>
-<div class="stars-bg" id="starsBg"></div>
-
-<!-- Top Floating Navigation Pill -->
-<nav class="top-pill-bar" aria-label="Primary controls">
-  <button type="button" class="pill-btn active" id="navViewBtn">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10.5V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h12.5"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-    <span>Letter</span>
-  </button>
-  <button type="button" class="pill-btn" id="navCreateBtn">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-    <span>Customize</span>
-  </button>
-  <button type="button" class="pill-btn" id="navGalaxyBtn">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-    <span>Finale</span>
-  </button>
-  <button type="button" class="pill-btn" id="soundToggleBtn" title="Toggle sound" aria-label="Toggle sound">
-    <svg id="soundOnIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-    <svg id="soundOffIcon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-  </button>
-</nav>
-
-<!-- ACT 1 & ACT 2: VIEW EXPERIENCE -->
-<main id="viewScreen" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 pt-20 pb-14">
-
-  <!-- Stage 1: Sealed Envelope -->
-  <section id="envelopeStage" class="flex flex-col items-center text-center">
-    <p class="text-xs uppercase tracking-[0.26em] mb-6" style="color: var(--accent-soft);">
-      A private animated letter
-    </p>
-
-    <div class="envelope-wrapper" id="envelopeBox" role="button" tabindex="0" aria-label="Break wax seal and open envelope">
-      <div class="envelope-body">
-        <div class="envelope-paper-texture"></div>
-        <div class="envelope-card-peek">
-          <span class="font-hand text-xl opacity-70" id="peekText">For you...</span>
-        </div>
-        <div class="flap-left"></div>
-        <div class="flap-right"></div>
-        <div class="flap-bottom"></div>
-        <div class="flap-top"></div>
-
-        <div class="envelope-recipient-label">
-          <span class="block text-[11px] uppercase tracking-[0.2em] text-[#6d5446] opacity-75">For</span>
-          <span id="envRecipientName" class="font-hand text-3xl sm:text-4xl font-semibold text-[#3c261c] leading-tight">My Favorite Person</span>
-        </div>
-
-        <button type="button" class="wax-seal-btn" id="waxSealBtn" aria-label="Break wax seal">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="rgba(255,226,195,0.9)" aria-hidden="true">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-          </svg>
-        </button>
-      </div>
+    <!-- व्यूअर्स के लिए वर्जन बदलने का बार (कोई एडिटिंग संभव नहीं) -->
+    <div class="version-switcher" id="switcher">
+        <button class="version-btn active" onclick="switchVersion(0)">वर्जन 1</button>
+        <button class="version-btn" onclick="switchVersion(1)">वर्जन 2</button>
     </div>
 
-    <p id="envelopeHint" class="pulse-hint mt-7 text-sm tracking-wide text-white/75">
-      Tap the wax seal to break it open
-    </p>
-  </section>
-
-  <!-- Stage 2: Open Letter Sheet -->
-  <section id="letterStage" class="hidden flex-col items-center w-full">
-    <article class="letter-sheet">
-      <div class="flex items-center justify-between gap-3 mb-6 text-xs uppercase tracking-[0.18em]" style="color: rgba(44, 31, 36, 0.52);">
-        <span id="letterDateLabel"></span>
-        <button type="button" id="replayEnvelopeBtn" class="hover:underline cursor-pointer bg-transparent border-0 text-inherit uppercase tracking-[0.16em]">
-          Close Envelope
-        </button>
-      </div>
-
-      <h1 id="letterGreeting" class="ink-line font-hand text-3xl sm:text-4xl font-semibold mb-5" style="color: var(--wax-1);">
-        Dear My Favorite Person,
-      </h1>
-
-      <div id="letterBodyContainer" class="font-hand text-2xl sm:text-[27px] leading-[1.6] space-y-5"></div>
-
-      <div id="letterSignoff" class="ink-line mt-9 text-right">
-        <p class="font-hand text-2xl sm:text-[26px] opacity-80">Always yours,</p>
-        <p id="letterSenderName" class="font-hand text-3xl sm:text-4xl font-semibold mt-1" style="color: var(--wax-1);">With Love</p>
-      </div>
-
-      <div class="mt-10 pt-6 border-t border-[#8a6d56]/20 flex flex-wrap items-center justify-between gap-3">
-        <button type="button" id="skipRevealBtn" class="text-xs font-medium px-3.5 py-2 rounded-full border border-[#8a6d56]/30 text-[#574036] hover:bg-[#8a6d56]/10 transition cursor-pointer">
-          Reveal all text
-        </button>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" id="openReplyBtn" class="text-xs font-medium px-4 py-2.5 rounded-full border border-[#8a6d56]/35 text-[#3c261c] hover:bg-[#8a6d56]/10 transition cursor-pointer">
-            Write a reply
-          </button>
-          <button type="button" id="toFinaleBtn" class="text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-full text-white shadow-md hover:brightness-110 transition cursor-pointer" style="background: var(--wax-1);">
-            Open Your Surprise &#10024;
-          </button>
+    <div class="scene">
+        <!-- बंद लिफाफा -->
+        <div id="envelope" class="envelope-card">
+            <h2 class="text-sm tracking-widest text-[#9d7d90] mb-8">A PRIVATE ANIMATED LETTER</h2>
+            
+            <div class="wax-seal" onclick="openLetter()">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="white"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+            
+            <p id="recipient-name" class="text-3xl text-white mb-2">My Favorite Person</p>
+            <p class="text-xs text-[#9d7d90]">Tap the wax seal to break it open</p>
         </div>
-      </div>
 
-      <!-- Inline Reply Drawer -->
-      <div id="replyBox" class="hidden mt-6 pt-5 border-t border-[#8a6d56]/20">
-        <label for="replyTextarea" class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#5c4338] mb-2">
-          Send a note back
-        </label>
-        <textarea id="replyTextarea" rows="3" placeholder="Write how this made you feel..." class="w-full rounded-lg border border-[#8a6d56]/30 bg-white/80 p-3 text-sm text-[#2c1f24] outline-none focus:border-[#a41d34]"></textarea>
-        <div class="flex items-center justify-between mt-3">
-          <span id="replySavedBadge" class="text-xs font-medium text-emerald-700 hidden">Reply saved on this page &#10003;</span>
-          <button type="button" id="sendReplyBtn" class="ml-auto text-xs font-semibold px-4 py-2 rounded-full text-white cursor-pointer" style="background: var(--wax-1);">
-            Save Reply
-          </button>
+        <!-- खुला हुआ लेटर -->
+        <div id="letter" class="letter-content">
+            <p class="text-sm text-[#9d7d90] mb-4">JANUARY 1, 2027</p>
+            
+            <h3 id="greeting" class="letter-header">Dear My Favorite Person,</h3>
+            
+            <p id="body" class="letter-body">
+                A normal text message disappears between a hundred notifications by tomorrow.
+                
+                So I wanted to give you something small that slows down time for a minute – a sealed envelope just for you.
+            </p>
+            
+            <div id="signature" class="letter-footer">
+                Always yours,
+                With All My Heart
+            </div>
         </div>
-      </div>
-    </article>
-  </section>
-</main>
-
-<!-- ACT 3: INTERACTIVE GALAXY / BIRTHDAY FINALE -->
-<section id="finaleScreen" class="hidden fixed inset-0 z-20">
-  <canvas id="galaxyCanvas"></canvas>
-
-  <div class="relative z-30 pointer-events-none h-full flex flex-col items-center justify-between px-6 pt-24 pb-10 text-center">
-    <div>
-      <p id="finaleSubtitle" class="text-xs uppercase tracking-[0.26em] text-white/70">
-        Drag to spin the galaxy
-      </p>
-      <h2 id="finaleTitle" class="font-serif-display text-2xl sm:text-4xl mt-2 text-white drop-shadow-lg">
-        In every language, you matter
-      </h2>
     </div>
 
-    <div class="flex flex-col items-center gap-3">
-      <div id="formedNameLabel" class="opacity-0 transition-opacity duration-1000">
-        <p class="font-hand text-4xl sm:text-6xl text-white drop-shadow-[0_0_24px_rgba(255,150,180,0.85)]" id="finaleRecipientName">
-          My Favorite Person
-        </p>
-      </div>
-
-      <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-2.5 mt-2">
-        <button type="button" id="morphGalaxyBtn" class="px-5 py-2.5 rounded-full text-sm font-semibold text-white shadow-lg transition hover:scale-105 cursor-pointer" style="background: linear-gradient(135deg, var(--accent), var(--wax-1));">
-          Gather into a Heart &#10084;
-        </button>
-        <button type="button" id="fireworksBtn" class="px-4 py-2.5 rounded-full text-sm font-medium text-white/90 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 transition cursor-pointer">
-          Celebrate &#10024;
-        </button>
-        <button type="button" id="backToLetterBtn" class="px-4 py-2.5 rounded-full text-sm font-medium text-white/85 bg-black/30 hover:bg-black/45 backdrop-blur-md border border-white/15 transition cursor-pointer">
-          Read Letter Again
-        </button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CUSTOMIZE / CREATE SCREEN -->
-<section id="createScreen" class="hidden relative z-10 min-h-screen px-4 pt-24 pb-16 flex items-start justify-center">
-  <div class="creator-card w-full max-w-2xl rounded-2xl p-6 sm:p-8">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-      <div>
-        <h1 class="font-serif-display text-2xl sm:text-3xl text-white">Create Your Letter</h1>
-        <p class="text-sm text-white/60 mt-1">Customize every detail, preview the animation, and share the link.</p>
-      </div>
-      <span class="text-xs px-3 py-1 rounded-full bg-white/10 text-white/80">100% private in browser</span>
-    </div>
-
-    <div class="space-y-5">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label for="inputRecipient" class="block text-xs font-medium uppercase tracking-wider text-white/70 mb-1.5">Recipient's Name</label>
-          <input type="text" id="inputRecipient" class="field-input" placeholder="e.g., Ananya">
-        </div>
-        <div>
-          <label for="inputSender" class="block text-xs font-medium uppercase tracking-wider text-white/70 mb-1.5">Your Name / Sign-off</label>
-          <input type="text" id="inputSender" class="field-input" placeholder="e.g., Always Yours">
-        </div>
-      </div>
-
-      <div>
-        <label for="inputGreeting" class="block text-xs font-medium uppercase tracking-wider text-white/70 mb-1.5">Greeting Line</label>
-        <input type="text" id="inputGreeting" class="field-input" placeholder="e.g., Dear My Favorite Person,">
-      </div>
-
-      <div>
-        <label for="inputBody" class="block text-xs font-medium uppercase tracking-wider text-white/70 mb-1.5">Your Letter (blank line starts a new paragraph)</label>
-        <textarea id="inputBody" rows="6" class="field-input leading-relaxed" placeholder="Write your message from the heart..."></textarea>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div>
-          <span class="block text-xs font-medium uppercase tracking-wider text-white/70 mb-2">Theme</span>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" class="theme-swatch selected flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 text-left text-xs text-white cursor-pointer" data-theme-choice="velvet">
-              <span class="w-4 h-4 rounded-full shrink-0" style="background: linear-gradient(135deg, #e56b82, #5c0b19);"></span>
-              Velvet Rose
-            </button>
-            <button type="button" class="theme-swatch flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 text-left text-xs text-white cursor-pointer" data-theme-choice="golden">
-              <span class="w-4 h-4 rounded-full shrink-0" style="background: linear-gradient(135deg, #e89b4c, #6e3107);"></span>
-              Golden Hour
-            </button>
-            <button type="button" class="theme-swatch flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 text-left text-xs text-white cursor-pointer" data-theme-choice="starry">
-              <span class="w-4 h-4 rounded-full shrink-0" style="background: linear-gradient(135deg, #7da2f7, #12244a);"></span>
-              Starry Night
-            </button>
-            <button type="button" class="theme-swatch flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 text-left text-xs text-white cursor-pointer" data-theme-choice="blush">
-              <span class="w-4 h-4 rounded-full shrink-0" style="background: linear-gradient(135deg, #f07fb5, #751843);"></span>
-              Birthday Blush
-            </button>
-          </div>
-        </div>
-
-        <div class="space-y-4">
-          <div>
-            <label for="selectFont" class="block text-xs font-medium uppercase tracking-wider text-white/70 mb-1.5">Handwriting Style</label>
-            <select id="selectFont" class="field-input cursor-pointer">
-              <option value="'Caveat', cursive" class="bg-[#1b1420]">Caveat — Warm Handwritten</option>
-              <option value="'Dancing Script', cursive" class="bg-[#1b1420]">Dancing Script — Romantic Cursive</option>
-              <option value="'Playfair Display', serif" class="bg-[#1b1420]">Playfair Display — Classic Serif</option>
-            </select>
-          </div>
-          <div>
-            <label for="selectOccasion" class="block text-xs font-medium uppercase tracking-wider text-white/70 mb-1.5">Finale Mood</label>
-            <select id="selectOccasion" class="field-input cursor-pointer">
-              <option value="love" class="bg-[#1b1420]">Galaxy of "I Love You" &#10084;</option>
-              <option value="birthday" class="bg-[#1b1420]">Birthday Wish &amp; Celebration &#127874;</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <button type="button" id="copyLinkBtn" class="px-4 py-2.5 rounded-full text-sm font-medium text-white bg-white/10 hover:bg-white/20 border border-white/15 transition cursor-pointer inline-flex items-center gap-2">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          Copy Private Link
-        </button>
-
-        <button type="button" id="saveAndPreviewBtn" class="px-6 py-2.5 rounded-full text-sm font-semibold text-white shadow-lg transition hover:brightness-110 cursor-pointer" style="background: var(--accent);">
-          Preview Envelope &#8594;
-        </button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div id="toast" class="toast-msg" role="status" aria-live="polite"></div>
-
-<script>
-(function () {
-  'use strict';
-
-  const DEFAULT_DATA = {
-    recipient: 'My Favorite Person',
-    sender: 'With All My Heart',
-    greeting: 'Dear My Favorite Person,',
-    body: [
-      'A normal text message disappears between a hundred notifications by tomorrow.',
-      'So I wanted to give you something small that slows down time for a minute — a sealed envelope just for you.',
-      'Thank you for the laughs, the quiet moments, and the way you make ordinary days feel worth remembering.',
-      'Whenever you need a reminder of how much you are appreciated, come back and open this again.'
-    ].join('\n\n'),
-    theme: 'velvet',
-    font: "'Caveat', cursive",
-    occasion: 'love'
-  };
-
-  const LOVE_PHRASES = [
-    'I love you', 'Main tumse pyaar karta hoon', 'Te amo', 'Je t’aime',
-    'Ti amo', 'Eu te amo', 'Aishiteru', 'Saranghae', 'Ich liebe dich',
-    'Ana behibak', 'Ya tebya lyublyu', 'Wo ai ni', 'Mu tumaku bhala pae',
-    'Ami tomake bhalobashi', 'Naan unnai kadhalikkiren', 'Nenu ninnu premistunnanu',
-    'Mi tula prem karto', 'Jag älskar dig', 'Ik hou van jou', 'Seni seviyorum',
-    'Mahal kita', 'S’agapo', 'Kocham cię', 'Tôi yêu bạn'
-  ];
-
-  const BIRTHDAY_PHRASES = [
-    'Happy Birthday', 'Janamdin Mubarak', 'Make a wish', 'Cheers to you',
-    'Feliz Cumpleaños', 'Joyeux Anniversaire', 'Buon Compleanno', 'Stay magical',
-    'So proud of you', 'Best year ahead', 'Keep shining', 'Celebrate big',
-    'Endless joy', 'Good vibes only', 'Love & laughter', 'You are golden'
-  ];
-
-  let state = { ...DEFAULT_DATA };
-  let soundEnabled = true;
-  let audioCtx = null;
-  let revealTimerIds = [];
-  let galaxyRAF = null;
-  let isHeartFormed = false;
-  let particles = [];
-  let rotX = 0.15;
-  let rotY = 0;
-  let isDragging = false;
-  let lastPointer = { x: 0, y: 0 };
-
-  // DOM helpers
-  const $ = (id) => document.getElementById(id);
-
-  function safeSetStorage(key, val) {
-    try { localStorage.setItem(key, val); } catch (e) {}
-  }
-
-  function safeGetStorage(key) {
-    try { return localStorage.getItem(key); } catch (e) { return null; }
-  }
-
-  function showToast(msg) {
-    const t = $('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(showToast._tid);
-    showToast._tid = setTimeout(() => t.classList.remove('show'), 2600);
-  }
-
-  function initAudio() {
-    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new Ctx();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-  }
-
-  function playSealCrackSound() {
-    if (!soundEnabled) return;
-    initAudio();
-    if (!audioCtx) return;
-
-    const now = audioCtx.currentTime;
-    // Crisp crack noise burst
-    const bufferSize = Math.floor(audioCtx.sampleRate * 0.12);
-    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.18));
-    }
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = buffer;
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 1400;
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.28, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-    noise.connect(filter).connect(gain).connect(audioCtx.destination);
-    noise.start(now);
-
-    // Warm harmonic chime
-    [523.25, 659.25, 783.99].forEach((freq, idx) => {
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + 0.08 + idx * 0.07);
-      g.gain.setValueAtTime(0.0001, now + 0.08 + idx * 0.07);
-      g.gain.exponentialRampToValueAtTime(0.07, now + 0.14 + idx * 0.07);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.2 + idx * 0.07);
-      osc.connect(g).connect(audioCtx.destination);
-      osc.start(now + 0.08 + idx * 0.07);
-      osc.stop(now + 1.3 + idx * 0.07);
-    });
-  }
-
-  function playSoftChime(freq = 587.33) {
-    if (!soundEnabled) return;
-    initAudio();
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(0.06, now + 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
-    osc.connect(g).connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.95);
-  }
-
-  // Background stars
-  function buildBgStars() {
-    const container = $('starsBg');
-    container.innerHTML = '';
-    const count = 48;
-    for (let i = 0; i < count; i++) {
-      const dot = document.createElement('div');
-      dot.className = 'star-dot';
-      const size = Math.random() * 2.4 + 1;
-      dot.style.width = size + 'px';
-      dot.style.height = size + 'px';
-      dot.style.left = Math.random() * 100 + '%';
-      dot.style.top = Math.random() * 100 + '%';
-      dot.style.setProperty('--dur', (Math.random() * 3.5 + 2.5).toFixed(2) + 's');
-      dot.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
-      container.appendChild(dot);
-    }
-  }
-
-  // Encode/decode state in URL hash
-  function encodeState(obj) {
-    try {
-      const json = JSON.stringify(obj);
-      const bytes = new TextEncoder().encode(json);
-      let bin = '';
-      bytes.forEach((b) => { bin += String.fromCharCode(b); });
-      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    } catch (e) {
-      return '';
-    }
-  }
-
-  function decodeState(hashStr) {
-    try {
-      const clean = hashStr.replace(/^#letter=/, '');
-      if (!clean) return null;
-      const b64 = clean.replace(/-/g, '+').replace(/_/g, '/');
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const parsed = JSON.parse(new TextDecoder().decode(bytes));
-      if (parsed && typeof parsed === 'object') {
-        return {
-          recipient: String(parsed.recipient || DEFAULT_DATA.recipient).slice(0, 60),
-          sender: String(parsed.sender || DEFAULT_DATA.sender).slice(0, 60),
-          greeting: String(parsed.greeting || DEFAULT_DATA.greeting).slice(0, 100),
-          body: String(parsed.body || DEFAULT_DATA.body).slice(0, 2500),
-          theme: ['velvet', 'golden', 'starry', 'blush'].includes(parsed.theme) ? parsed.theme : 'velvet',
-          font: ["'Caveat', cursive", "'Dancing Script', cursive", "'Playfair Display', serif"].includes(parsed.font) ? parsed.font : DEFAULT_DATA.font,
-          occasion: parsed.occasion === 'birthday' ? 'birthday' : 'love'
-        };
-      }
-    } catch (e) {}
-    return null;
-  }
-
-  function applyStateToUI() {
-    document.body.setAttribute('data-theme', state.theme);
-    document.documentElement.style.setProperty('--font-hand', state.font);
-
-    $('envRecipientName').textContent = state.recipient || 'You';
-    $('peekText').textContent = 'For ' + (state.recipient || 'you') + '...';
-    $('letterGreeting').textContent = state.greeting || ('Dear ' + (state.recipient || 'you') + ',');
-    $('letterSenderName').textContent = state.sender || 'With Love';
-    $('finaleRecipientName').textContent = state.recipient || 'You';
-
-    const today = new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
-    $('letterDateLabel').textContent = today;
-
-    // Render body paragraphs
-    const bodyEl = $('letterBodyContainer');
-    bodyEl.innerHTML = '';
-    const paragraphs = (state.body || '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-    if (paragraphs.length === 0) {
-      paragraphs.push('Thank you for being part of my life.');
-    }
-    paragraphs.forEach((p) => {
-      const el = document.createElement('p');
-      el.className = 'ink-line whitespace-pre-line';
-      el.textContent = p;
-      bodyEl.appendChild(el);
-    });
-
-    // Update finale copy
-    if (state.occasion === 'birthday') {
-      $('finaleTitle').textContent = 'A galaxy of wishes for you';
-      $('morphGalaxyBtn').innerHTML = 'Form Birthday Heart &#127874;';
-    } else {
-      $('finaleTitle').textContent = 'In every language, you matter';
-      $('morphGalaxyBtn').innerHTML = 'Gather into a Heart &#10084;';
-    }
-
-    // Sync create form
-    $('inputRecipient').value = state.recipient;
-    $('inputSender').value = state.sender;
-    $('inputGreeting').value = state.greeting;
-    $('inputBody').value = state.body;
-    $('selectFont').value = state.font;
-    $('selectOccasion').value = state.occasion;
-
-    document.querySelectorAll('.theme-swatch').forEach((btn) => {
-      btn.classList.toggle('selected', btn.dataset.themeChoice === state.theme);
-    });
-  }
-
-  function clearRevealTimers() {
-    revealTimerIds.forEach((id) => clearTimeout(id));
-    revealTimerIds = [];
-  }
-
-  function revealLetterLines() {
-    clearRevealTimers();
-    const lines = document.querySelectorAll('#letterStage .ink-line');
-    lines.forEach((el) => el.classList.remove('visible'));
-
-    lines.forEach((el, idx) => {
-      const tid = setTimeout(() => {
-        el.classList.add('visible');
-      }, 260 + idx * 850);
-      revealTimerIds.push(tid);
-    });
-  }
-
-  function revealAllImmediately() {
-    clearRevealTimers();
-    document.querySelectorAll('#letterStage .ink-line').forEach((el) => {
-      el.classList.add('visible');
-    });
-  }
-
-  // Wax shards burst
-  function spawnWaxShards(originEl) {
-    const rect = originEl.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-
-    for (let i = 0; i < 16; i++) {
-      const shard = document.createElement('div');
-      shard.className = 'wax-shard';
-      const w = Math.random() * 14 + 8;
-      const h = Math.random() * 12 + 7;
-      shard.style.width = w + 'px';
-      shard.style.height = h + 'px';
-      shard.style.left = (cx - w / 2) + 'px';
-      shard.style.top = (cy - h / 2) + 'px';
-
-      const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.3;
-      const dist = Math.random() * 130 + 60;
-      shard.style.setProperty('--tx', (Math.cos(angle) * dist).toFixed(1) + 'px');
-      shard.style.setProperty('--ty', (Math.sin(angle) * dist + 40).toFixed(1) + 'px');
-      shard.style.setProperty('--rot', ((Math.random() - 0.5) * 420).toFixed(0) + 'deg');
-
-      document.body.appendChild(shard);
-      setTimeout(() => shard.remove(), 900);
-    }
-  }
-
-  // Navigation switching
-  function setActiveNav(tab) {
-    $('navViewBtn').classList.toggle('active', tab === 'view');
-    $('navCreateBtn').classList.toggle('active', tab === 'create');
-    $('navGalaxyBtn').classList.toggle('active', tab === 'finale');
-
-    $('viewScreen').classList.toggle('hidden', tab !== 'view');
-    $('createScreen').classList.toggle('hidden', tab !== 'create');
-    $('finaleScreen').classList.toggle('hidden', tab !== 'finale');
-
-    if (tab === 'finale') {
-      startGalaxy();
-    } else {
-      stopGalaxy();
-    }
-  }
-
-  function resetEnvelope() {
-    clearRevealTimers();
-    $('envelopeBox').classList.remove('opened');
-    $('waxSealBtn').classList.remove('breaking');
-    $('envelopeHint').textContent = 'Tap the wax seal to break it open';
-    $('envelopeStage').classList.remove('hidden');
-    $('letterStage').classList.add('hidden');
-    $('letterStage').classList.remove('flex');
-    $('replyBox').classList.add('hidden');
-  }
-
-  let isOpening = false;
-  function openEnvelope() {
-    if (isOpening || $('envelopeBox').classList.contains('opened')) return;
-    isOpening = true;
-    playSealCrackSound();
-    spawnWaxShards($('waxSealBtn'));
-    $('waxSealBtn').classList.add('breaking');
-    $('envelopeBox').classList.add('opened');
-    $('envelopeHint').textContent = 'Opening your letter...';
-
-    setTimeout(() => {
-      $('envelopeStage').classList.add('hidden');
-      $('letterStage').classList.remove('hidden');
-      $('letterStage').classList.add('flex');
-      revealLetterLines();
-      isOpening = false;
-    }, 1050);
-  }
-
-  // Interactive 3D Galaxy Canvas
-  function initGalaxyParticles() {
-    const phrases = state.occasion === 'birthday' ? BIRTHDAY_PHRASES : LOVE_PHRASES;
-    particles = [];
-    const total = 155;
-
-    for (let i = 0; i < total; i++) {
-      // Sphere distribution
-      const u = Math.random();
-      const v = Math.random();
-      const theta = u * 2 * Math.PI;
-      const phi = Math.acos(2 * v - 1);
-      const radius = 150 + Math.random() * 145;
-
-      const sx = radius * Math.sin(phi) * Math.cos(theta);
-      const sy = radius * Math.cos(phi) * 0.72;
-      const sz = radius * Math.sin(phi) * Math.sin(theta);
-
-      // Heart parametric target
-      const t = (i / total) * Math.PI * 2;
-      const scale = 10.5 + (Math.random() - 0.5) * 1.4;
-      const hx = scale * (16 * Math.pow(Math.sin(t), 3));
-      const hy = -scale * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) - 14;
-      const hz = (Math.random() - 0.5) * 42;
-
-      const isText = i % 3 === 0;
-      particles.push({
-        x: sx, y: sy, z: sz,
-        sx, sy, sz,
-        hx, hy, hz,
-        isText,
-        text: phrases[i % phrases.length],
-        size: isText ? (Math.random() * 4 + 12) : (Math.random() * 2.4 + 1.1),
-        hueOffset: Math.random() * 40 - 20
-      });
-    }
-  }
-
-  function resizeGalaxyCanvas() {
-    const canvas = $('galaxyCanvas');
-    if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function drawGalaxyFrame() {
-    const canvas = $('galaxyCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-
-    ctx.clearRect(0, 0, w, h);
-
-    if (!isDragging) {
-      rotY += isHeartFormed ? 0.004 : 0.0055;
-    }
-
-    const cosY = Math.cos(rotY);
-    const sinY = Math.sin(rotY);
-    const cosX = Math.cos(rotX);
-    const sinX = Math.sin(rotX);
-    const fov = 560;
-
-    // Color palette by theme
-    const baseHue = state.theme === 'starry' ? 220 : state.theme === 'golden' ? 35 : state.theme === 'blush' ? 328 : 345;
-
-    // Lerp positions and project
-    const projected = [];
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      const tx = isHeartFormed ? p.hx : p.sx;
-      const ty = isHeartFormed ? p.hy : p.sy;
-      const tz = isHeartFormed ? p.hz : p.sz;
-
-      p.x += (tx - p.x) * 0.055;
-      p.y += (ty - p.y) * 0.055;
-      p.z += (tz - p.z) * 0.055;
-
-      // Rotate Y then X
-      const rx = p.x * cosY - p.z * sinY;
-      const rz1 = p.x * sinY + p.z * cosY;
-      const ry = p.y * cosX - rz1 * sinX;
-      const rz = p.y * sinX + rz1 * cosX;
-
-      const scale = fov / (fov + rz + 320);
-      if (scale <= 0.05) continue;
-
-      projected.push({
-        px: w / 2 + rx * scale,
-        py: h / 2 + ry * scale,
-        scale,
-        rz,
-        p
-      });
-    }
-
-    projected.sort((a, b) => b.rz - a.rz);
-
-    for (let i = 0; i < projected.length; i++) {
-      const item = projected[i];
-      const { px, py, scale, p } = item;
-      const alpha = Math.max(0.18, Math.min(0.98, scale * 0.92));
-      const hue = (baseHue + p.hueOffset + 360) % 360;
-
-      if (p.isText) {
-        ctx.save();
-        ctx.font = `500 ${Math.max(9, p.size * scale)}px 'Inter', sans-serif`;
-        ctx.fillStyle = `hsla(${hue}, 88%, 88%, ${alpha})`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.shadowColor = `hsla(${hue}, 95%, 68%, 0.7)`;
-        ctx.shadowBlur = 10 * scale;
-        ctx.fillText(p.text, px, py);
-        ctx.restore();
-      } else {
-        ctx.beginPath();
-        ctx.arc(px, py, Math.max(1, p.size * scale * 1.4), 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${hue}, 95%, 86%, ${alpha})`;
-        ctx.fill();
-      }
-    }
-
-    galaxyRAF = requestAnimationFrame(drawGalaxyFrame);
-  }
-
-  function startGalaxy() {
-    resizeGalaxyCanvas();
-    initGalaxyParticles();
-    isHeartFormed = false;
-    $('formedNameLabel').classList.add('opacity-0');
-    $('morphGalaxyBtn').innerHTML = state.occasion === 'birthday' ? 'Form Birthday Heart &#127874;' : 'Gather into a Heart &#10084;';
-    $('finaleSubtitle').textContent = 'Drag to spin the galaxy';
-    if (galaxyRAF) cancelAnimationFrame(galaxyRAF);
-    drawGalaxyFrame();
-  }
-
-  function stopGalaxy() {
-    if (galaxyRAF) {
-      cancelAnimationFrame(galaxyRAF);
-      galaxyRAF = null;
-    }
-  }
-
-  function launchCelebration() {
-    playSoftChime(659.25);
-    if (typeof confetti === 'function') {
-      confetti({
-        particleCount: 85,
-        spread: 75,
-        origin: { y: 0.6 },
-        colors: ['#e56b82', '#f8cf9c', '#ffffff', '#c0d4ff', '#f07fb5']
-      });
-    }
-  }
-
-  function copyShareLink() {
-    const encoded = encodeState(state);
-    const url = window.location.href.split('#')[0] + '#letter=' + encoded;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(() => {
-        showToast('Private letter link copied!');
-      }).catch(() => fallbackCopy(url));
-    } else {
-      fallbackCopy(url);
-    }
-  }
-
-  function fallbackCopy(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand('copy');
-      showToast('Private letter link copied!');
-    } catch (e) {
-      showToast('Could not copy automatically.');
-    }
-    ta.remove();
-  }
-
-  function syncStateFromForm() {
-    state.recipient = $('inputRecipient').value.trim() || 'My Favorite Person';
-    state.sender = $('inputSender').value.trim() || 'With Love';
-    state.greeting = $('inputGreeting').value.trim() || ('Dear ' + state.recipient + ',');
-    state.body = $('inputBody').value.trim() || DEFAULT_DATA.body;
-    state.font = $('selectFont').value;
-    state.occasion = $('selectOccasion').value;
-    safeSetStorage('auraletter_draft_v1', JSON.stringify(state));
-    applyStateToUI();
-  }
-
-  // Bind events
-  function bindEvents() {
-    $('navViewBtn').addEventListener('click', () => setActiveNav('view'));
-    $('navCreateBtn').addEventListener('click', () => setActiveNav('create'));
-    $('navGalaxyBtn').addEventListener('click', () => setActiveNav('finale'));
-
-    $('soundToggleBtn').addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      $('soundOnIcon').classList.toggle('hidden', !soundEnabled);
-      $('soundOffIcon').classList.toggle('hidden', soundEnabled);
-      showToast(soundEnabled ? 'Sound on' : 'Sound muted');
-    });
-
-    $('envelopeBox').addEventListener('click', openEnvelope);
-    $('envelopeBox').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openEnvelope();
-      }
-    });
-    $('waxSealBtn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      openEnvelope();
-    });
-
-    $('replayEnvelopeBtn').addEventListener('click', resetEnvelope);
-    $('skipRevealBtn').addEventListener('click', revealAllImmediately);
-    $('toFinaleBtn').addEventListener('click', () => {
-      playSoftChime(523.25);
-      setActiveNav('finale');
-    });
-
-    $('openReplyBtn').addEventListener('click', () => {
-      $('replyBox').classList.toggle('hidden');
-    });
-
-    $('sendReplyBtn').addEventListener('click', () => {
-      const text = $('replyTextarea').value.trim();
-      if (!text) {
-        showToast('Write a short message first.');
-        return;
-      }
-      safeSetStorage('auraletter_reply_v1', text);
-      $('replySavedBadge').classList.remove('hidden');
-      playSoftChime(783.99);
-      showToast('Reply saved!');
-    });
-
-    // Finale controls
-    $('morphGalaxyBtn').addEventListener('click', () => {
-      isHeartFormed = !isHeartFormed;
-      playSoftChime(isHeartFormed ? 659.25 : 440);
-      if (isHeartFormed) {
-        $('formedNameLabel').classList.remove('opacity-0');
-        $('morphGalaxyBtn').innerHTML = 'Release to Galaxy &#10024;';
-        $('finaleSubtitle').textContent = 'Every word gathered for you';
-        launchCelebration();
-      } else {
-        $('formedNameLabel').classList.add('opacity-0');
-        $('morphGalaxyBtn').innerHTML = state.occasion === 'birthday' ? 'Form Birthday Heart &#127874;' : 'Gather into a Heart &#10084;';
-        $('finaleSubtitle').textContent = 'Drag to spin the galaxy';
-      }
-    });
-
-    $('fireworksBtn').addEventListener('click', launchCelebration);
-    $('backToLetterBtn').addEventListener('click', () => setActiveNav('view'));
-
-    // Galaxy pointer drag
-    const canvas = $('galaxyCanvas');
-    canvas.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      lastPointer = { x: e.clientX, y: e.clientY };
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      const dx = e.clientX - lastPointer.x;
-      const dy = e.clientY - lastPointer.y;
-      rotY += dx * 0.008;
-      rotX = Math.max(-1.1, Math.min(1.1, rotX + dy * 0.006));
-      lastPointer = { x: e.clientX, y: e.clientY };
-    });
-    window.addEventListener('pointerup', () => { isDragging = false; });
-    window.addEventListener('resize', () => {
-      if (!$('finaleScreen').classList.contains('hidden')) {
-        resizeGalaxyCanvas();
-      }
-    });
-
-    // Theme swatches
-    document.querySelectorAll('.theme-swatch').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.theme = btn.dataset.themeChoice;
-        applyStateToUI();
-      });
-    });
-
-    $('selectFont').addEventListener('change', () => {
-      state.font = $('selectFont').value;
-      applyStateToUI();
-    });
-
-    $('selectOccasion').addEventListener('change', () => {
-      state.occasion = $('selectOccasion').value;
-      applyStateToUI();
-    });
-
-    $('copyLinkBtn').addEventListener('click', () => {
-      syncStateFromForm();
-      copyShareLink();
-    });
-
-    $('saveAndPreviewBtn').addEventListener('click', () => {
-      syncStateFromForm();
-      resetEnvelope();
-      setActiveNav('view');
-      showToast('Updated! Tap the wax seal to preview.');
-    });
-  }
-
-  // Boot
-  window.addEventListener('load', () => {
-    buildBgStars();
-
-    // Load from URL hash first, then saved draft, then default
-    const fromHash = decodeState(window.location.hash);
-    if (fromHash) {
-      state = fromHash;
-    } else {
-      const saved = safeGetStorage('auraletter_draft_v1');
-      if (saved) {
-        try {
-          state = { ...DEFAULT_DATA, ...JSON.parse(saved) };
-        } catch (e) {}
-      }
-    }
-
-    const savedReply = safeGetStorage('auraletter_reply_v1');
-    if (savedReply) {
-      $('replyTextarea').value = savedReply;
-      $('replySavedBadge').classList.remove('hidden');
-    }
-
-    applyStateToUI();
-    bindEvents();
-  });
-})();
-</script>
+    <script>
+        // यहाँ आप अपने अलग-अलग लेटर्स के टेक्स्ट पहले से फिक्स कर सकते हैं
+        const letterVersions = [
+            {
+                recipient: "My Favorite Person",
+                greeting: "Dear My Favorite Person,",
+                body: "A normal text message disappears between a hundred notifications by tomorrow.\n\nSo I wanted to give you something small that slows down time for a minute – a sealed envelope just for you.",
+                signature: "Always yours,\nWith All My Heart"
+            },
+            {
+                recipient: "पसंदीदा इंसान",
+                greeting: "मेरे खास दोस्त,",
+                body: "यह एक सुरक्षित चिट्ठी है जो सिर्फ आपके लिए है।\n\nबिना किसी शोर के, बस कुछ शब्द आपके चेहरे पर मुस्कान लाने के लिए।",
+                signature: "हमेशा आपका,\nदिल से"
+            }
+        ];
+
+        let currentVersion = 0;
+
+        function switchVersion(index) {
+            currentVersion = index;
+            
+            // बटन की स्टाइल अपडेट करें
+            document.querySelectorAll('.version-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+
+            // कंटेंट अपडेट करें
+            const data = letterVersions[index];
+            document.getElementById('recipient-name').innerText = data.recipient;
+            document.getElementById('greeting').innerText = data.greeting;
+            document.getElementById('body').innerText = data.body;
+            document.getElementById('signature').innerText = data.signature;
+        }
+
+        function openLetter() {
+            document.getElementById('envelope').style.display = 'none';
+            document.getElementById('letter').style.display = 'block';
+
+            confetti({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        }
+    </script>
 </body>
 </html>
